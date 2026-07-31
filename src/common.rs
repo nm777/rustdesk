@@ -55,6 +55,9 @@ pub type NotifyMessageBox = fn(String, String, String, String) -> dyn Future<Out
 // the executable name of the portable version
 pub const PORTABLE_APPNAME_RUNTIME_ENV_KEY: &str = "RUSTDESK_APPNAME";
 
+pub const REND_SERVER: &str = "morrishome.hopto.org";
+pub const RS_PUB_KEY: &str = "+pc6zu2xE81hShIRiHQ3zrJTm6YuPTkkuiXT7xHuBR8=";
+
 pub const PLATFORM_WINDOWS: &str = "Windows";
 pub const PLATFORM_LINUX: &str = "Linux";
 pub const PLATFORM_MACOS: &str = "Mac OS";
@@ -122,6 +125,7 @@ impl Drop for SimpleCallOnReturn {
 }
 
 pub fn global_init() -> bool {
+    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = REND_SERVER.to_owned();
     #[cfg(target_os = "linux")]
     {
         if !crate::platform::linux::is_x11() {
@@ -1818,7 +1822,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = RS_PUB_KEY.to_owned();
     }
     key
 }
